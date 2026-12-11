@@ -7,6 +7,7 @@ import Collections
 import SwiftLexicon
 import SwiftStandAlone
 import KotlinStandAlone
+import KotlinLexicon
 import TypeScriptStandAlone
 
 public extension Lexicon.Graph.JSON {
@@ -16,6 +17,8 @@ public extension Lexicon.Graph.JSON {
 		"Swift": SwiftLexicon.Generator.self,
 		
 		"Swift Stand-Alone": SwiftStandAlone.Generator.self,
+		
+		"Kotlin": KotlinLexicon.Generator.self,
 		
 		"Kotlin Stand-Alone": KotlinStandAlone.Generator.self,
 		
