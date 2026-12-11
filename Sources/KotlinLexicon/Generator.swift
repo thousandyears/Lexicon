@@ -22,6 +22,7 @@ private extension Lexicon.Graph.JSON {
 		return """
 		@file:Suppress("ClassName", "ObjectPropertyName", "RemoveRedundantBackticks")
 		
+		import kotlin.jvm.JvmName
 		import lexicon.* // https://github.com/thousandyears/Lexicon
 		
 		public val \(name): L_\(name) = L_\(name)("\(name)")

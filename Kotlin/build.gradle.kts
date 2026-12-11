@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.0.20"
+    kotlin("multiplatform") version "2.0.20"
     `maven-publish`
 }
 
@@ -10,38 +10,32 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
-    testImplementation(kotlin("test"))
-}
-
-sourceSets.test {
-    // The generator's expected output, compiled and exercised here.
-    kotlin.srcDir("../Tests/KotlinLexiconTests/Resources")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-
 kotlin {
-    jvmToolchain(17)
     explicitApi()
-}
+    jvmToolchain(17)
 
-java {
-    withSourcesJar()
+    jvm()
+    iosArm64()
+    iosSimulatorArm64()
+    macosArm64()
+
+    sourceSets {
+        commonTest {
+            // The generator's expected output, compiled and exercised here.
+            kotlin.srcDir("../Tests/KotlinLexiconTests/Resources")
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
+    }
 }
 
 publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            artifactId = "kotlin-lexicon"
-            from(components["java"])
-            pom {
-                name.set("Kotlin Lexicon")
-                description.set("Runtime for Kotlin code generated from a Lexicon: tags (L), their interfaces (I) and indexed tags (K).")
-                url.set("https://github.com/ghosalmartin/Lexicon")
-            }
+    publications.withType<MavenPublication> {
+        pom {
+            name.set("Kotlin Lexicon")
+            description.set("Runtime for Kotlin code generated from a Lexicon: tags (L), their interfaces (I) and indexed tags (K).")
+            url.set("https://github.com/ghosalmartin/Lexicon")
         }
     }
 }

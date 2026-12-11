@@ -1,6 +1,6 @@
 # Kotlin Lexicon
 
-The runtime for Kotlin generated from a lexicon by the `kotlin-lexicon` generator. It is the Kotlin version of `SwiftLexicon`.
+The runtime for Kotlin generated from a lexicon by the `kotlin-lexicon` generator. It is the Kotlin version of `SwiftLexicon`, and is multiplatform: JVM, iOS and macOS.
 
 ```sh
 swift run lexicon-generate my.taskpaper --type kotlin-lexicon
@@ -8,7 +8,7 @@ swift run lexicon-generate my.taskpaper --type kotlin-lexicon
 
 ```kotlin
 dependencies {
-    implementation("com.github.ghosalmartin:Lexicon:<tag>")
+    implementation("com.github.ghosalmartin.Lexicon:kotlin-lexicon:<tag>") // JVM; JitPack cannot build Apple targets
 }
 ```
 
@@ -38,4 +38,4 @@ As in Swift, the id, tag and indices are named `__`, `___` and `____` so that th
 
 ## Testing
 
-`Tests/KotlinLexiconTests/Resources/test.kt` is what the generator must produce for `test.taskpaper`. The Swift tests check the generator against it, and `./gradlew test` here compiles it and tests the runtime with it.
+`Tests/KotlinLexiconTests/Resources/test.kt` is what the generator must produce for `test.taskpaper`. The Swift tests check the generator against it, and `./gradlew jvmTest macosArm64Test` here compiles it and tests the runtime with it.
