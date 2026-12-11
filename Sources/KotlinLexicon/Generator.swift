@@ -25,17 +25,49 @@ private extension Lexicon.Graph.JSON {
 		import kotlin.jvm.JvmName
 		import lexicon.* // https://github.com/thousandyears/Lexicon
 		
-		public val \(name): L_\(name) = L_\(name)("\(name)")
+		public val `\(name)`: L_\(name) = L_\(name)("\(name)")
 		
-		\(classes.flatMap{ $0.kotlin(prefix: ("L", "I")) }.joined(separator: "\n"))
+		\(classes.flatMap{ $0.kotlin(prefix: ("L", "I"), resolve: resolver()) }.joined(separator: "\n"))
 		
 		"""
 	}
 }
 
+private extension Lexicon.Graph.JSON {
+	
+	/// The class a protonym names. A synonym's protonym can run through children its class inherits,
+	/// such as `one.good` where `good` comes from a type of `one`; there is no class with that id,
+	/// so follow the types to the class that declares it.
+	func resolver() -> (Lemma.ID) -> Lemma.ID {
+		let byID = Dictionary(classes.map{ ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+		func resolve(_ id: Lemma.ID, _ depth: Int) -> Lemma.ID? {
+			guard depth < 64 else { return nil }
+			if let klass = byID[id] {
+				return klass.protonym.flatMap{ resolve($0, depth + 1) } ?? id
+			}
+			guard let dot = id.lastIndex(of: ".") else { return nil }
+			guard let parent = resolve(String(id[..<dot]), depth + 1) else { return nil }
+			return member(of: parent, named: String(id[id.index(after: dot)...]), depth + 1)
+		}
+		func member(of id: Lemma.ID, named name: String, _ depth: Int) -> Lemma.ID? {
+			guard depth < 64, let klass = byID[id] else { return nil }
+			if let o = byID["\(id).\(name)"] {
+				return o.protonym.flatMap{ resolve($0, depth + 1) } ?? o.id
+			}
+			for type in klass.type ?? [] {
+				if let o = resolve(type, depth + 1).flatMap({ member(of: $0, named: name, depth + 1) }) {
+					return o
+				}
+			}
+			return nil
+		}
+		return { resolve($0, 0) ?? $0 }
+	}
+}
+
 private extension Lexicon.Graph.Node.Class.JSON {
 	
-	func kotlin(prefix: (class: String, protocol: String)) -> [String] {
+	func kotlin(prefix: (class: String, protocol: String), resolve: (Lemma.ID) -> Lemma.ID) -> [String] {
 		
 		guard mixin == nil else {
 			return []
@@ -46,7 +78,7 @@ private extension Lexicon.Graph.Node.Class.JSON {
 		let (L, I) = prefix
 		
 		if let protonym = protonym {
-			lines += "public typealias \(L)_\(T) = \(L)_\(protonym.idToClassSuffix)"
+			lines += "public typealias \(L)_\(T) = \(L)_\(resolve(protonym).idToClassSuffix)"
 			return lines
 		}
 		

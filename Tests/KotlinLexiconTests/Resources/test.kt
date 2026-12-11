@@ -3,7 +3,7 @@
 import kotlin.jvm.JvmName
 import lexicon.* // https://github.com/thousandyears/Lexicon
 
-public val test: L_test = L_test("test")
+public val `test`: L_test = L_test("test")
 
 public class L_test(id: String) : L(id), I_test
 public interface I_test : I
@@ -17,6 +17,9 @@ public class L_test_one(id: String) : L(id), I_test_one
 public interface I_test_one : I_test_type_odd
 public val I_test_one.`more`: L_test_one_more get() = L_test_one_more("${`__`}.more")
 @get:JvmName("K_test_one_more") public val K<I_test_one>.`more`: K<L_test_one_more> get() = K(`___`.`more`, `____`)
+public val I_test_one.`fine`: L_test_one_fine get() = `good`
+@get:JvmName("K_test_one_fine") public val K<I_test_one>.`fine`: K<L_test_one_fine> get() = `good`
+public typealias L_test_one_fine = L_test_type_odd_good
 public class L_test_one_more(id: String) : L(id), I_test_one_more
 public interface I_test_one_more : I
 public val I_test_one_more.`time`: L_test_one_more_time get() = L_test_one_more_time("${`__`}.time")

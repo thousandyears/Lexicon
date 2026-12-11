@@ -52,4 +52,15 @@ class KTest {
         assertNotEquals(test.one[1].more, test.one["1"].more)
         assertEquals(test.one[1].more.toString(), test.one["1"].more.toString())
     }
+
+    @Test
+    fun `synonyms of inherited children are the tag they stand for`() {
+        assertEquals(test.one.good, test.one.fine)
+        assertEquals("test.one[1].good", test.one[1].fine.toString())
+    }
+
+    @Test
+    fun `keywords are names like any other`() {
+        assertEquals("object.in[2]", `object`.`in`[2].toString())
+    }
 }

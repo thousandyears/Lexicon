@@ -36,6 +36,11 @@ k.index(test.one)       // 1
 
 As in Swift, the id, tag and indices are named `__`, `___` and `____` so that they never hide a lexicon child of the same name. Kotlin needs backticks for these names.
 
+## Limitations
+
+- Sibling names that differ only by case, such as `One` and `one`, generate classes whose files overwrite each other on case-insensitive file systems (macOS by default), which fails at runtime.
+- A class with two types that both have a child of the same name can't use that child: Kotlin reports an ambiguous call. Swift has the same problem.
+
 ## Testing
 
 `Tests/KotlinLexiconTests/Resources/test.kt` is what the generator must produce for `test.taskpaper`. The Swift tests check the generator against it, and `./gradlew jvmTest macosArm64Test` here compiles it and tests the runtime with it.

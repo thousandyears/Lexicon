@@ -4,6 +4,8 @@ test:
 		more:
 			time:
 			+ test
+		fine:
+		= good
 	two:
 	+ test.type.even
 		timing:
