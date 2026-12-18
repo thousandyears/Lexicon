@@ -31,3 +31,22 @@ jobs:
       - run: swift test --filter KotlinLexiconTests
       - run: ./gradlew macosArm64Test compileKotlinIosArm64 compileKotlinIosSimulatorArm64
         working-directory: Kotlin
+
+  release:
+    # A push to kotlin-lexicon whose tests pass is released as the next version if it adds a feature or a fix: see
+    # .github/release.sh.
+    needs: [jvm, apple]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/kotlin-lexicon'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release
+    steps:
+      # Every version too, to know the last one.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: .github/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
