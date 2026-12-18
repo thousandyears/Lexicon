@@ -37,16 +37,33 @@ jobs:
     # .github/release.sh.
     needs: [jvm, apple]
     if: github.event_name == 'push' && github.ref == 'refs/heads/kotlin-lexicon'
-    runs-on: ubuntu-latest
+    # On a Mac, to build the Apple targets too.
+    runs-on: macos-latest
     permissions:
       contents: write
+      packages: write
     concurrency: release
     steps:
       # Every version too, to know the last one.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: .github/release.sh
+      - id: release
+        run: .github/release.sh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+      # The token Actions gives this run, for GitHub Packages; no key is kept anywhere.
+      - if: steps.release.outputs.version
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - if: steps.release.outputs.version
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.release.outputs.version
+        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository
+        working-directory: Kotlin
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
