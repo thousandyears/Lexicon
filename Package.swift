@@ -13,6 +13,7 @@ let package = Package(
 		.library(name: "SwiftLexicon", targets: ["SwiftLexicon"]),
 		.library(name: "SwiftStandAlone", targets: ["SwiftStandAlone"]),
 		.library(name: "KotlinStandAlone", targets: ["KotlinStandAlone"]),
+		.library(name: "KotlinLexicon", targets: ["KotlinLexicon"]),
 		.library(name: "TypeScriptStandAlone", targets: ["TypeScriptStandAlone"]),
 		.library(name: "LexiconGenerators", targets: ["LexiconGenerators"]),
 		.executable(name: "lexicon-generate", targets: ["lexicon-generate"]),
@@ -47,6 +48,7 @@ let package = Package(
 				"SwiftLexicon",
 				"SwiftStandAlone",
 				"KotlinStandAlone",
+				"KotlinLexicon",
         "TypeScriptStandAlone"
 			]
 		),
@@ -89,6 +91,20 @@ let package = Package(
 			dependencies: [
 				"Hope",
 				"KotlinStandAlone"
+			],
+			resources: [.copy("Resources")]
+		),
+		.target(
+			name: "KotlinLexicon",
+			dependencies: [
+				"Lexicon",
+			]
+		),
+		.testTarget(
+			name: "KotlinLexiconTests",
+			dependencies: [
+				"Hope",
+				"KotlinLexicon"
 			],
 			resources: [.copy("Resources")]
 		),

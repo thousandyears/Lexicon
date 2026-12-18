@@ -1,0 +1,70 @@
+name: Kotlin
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Kotlin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew jvmTest
+
+  apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: swift test --filter KotlinLexiconTests
+      - run: ./gradlew macosArm64Test compileKotlinIosArm64 compileKotlinIosSimulatorArm64
+        working-directory: Kotlin
+
+  release:
+    # A push to kotlin-lexicon whose tests pass is released as the next version if it adds a feature or a fix: see
+    # .github/release.sh.
+    # Not held for the Apple tests, which can wait hours for a Mac: the release builds the Apple targets itself, on
+    # Linux, so one that doesn't compile isn't published.
+    needs: [jvm]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/kotlin-lexicon'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    concurrency: release
+    steps:
+      # Every version too, to know the last one.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: release
+        run: .github/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+      # The token Actions gives this run, for GitHub Packages; no key is kept anywhere.
+      - if: steps.release.outputs.version
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - if: steps.release.outputs.version
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.release.outputs.version
+        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository
+        working-directory: Kotlin
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
